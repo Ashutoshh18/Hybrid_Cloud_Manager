@@ -1,0 +1,7 @@
+__pycache__/
+.env
+venv/
+.venv/
+deployment_config.json
+*.pem
+*.key
