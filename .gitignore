@@ -1,7 +1,13 @@
+# Python
 __pycache__/
-.env
+*.pyc
+
+# Virtual environments
 venv/
 .venv/
+
+# Credentials and sensitive configuration
+.env
 deployment_config.json
 *.pem
 *.key
