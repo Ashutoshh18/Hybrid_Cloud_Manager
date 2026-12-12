@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hybrid Cloud Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">☁</div>
+            <div>
+                <h2>Hybrid Cloud</h2>
+                <span>Management Console</span>
+            </div>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav>
+            <a href="#overview" class="nav-link active">
+                Overview
+            </a>
+
+            <a href="#private-cloud" class="nav-link">
+                Private Cloud
+            </a>
+
+            <a href="#public-cloud" class="nav-link">
+                Public Cloud
+            </a>
+
+            <a href="#deployment" class="nav-link">
+                Deployments
+            </a>
+
+            <a href="#containers" class="nav-link">
+                Containers
+            </a>
+        </nav>
+
+        <p class="nav-heading">COMING SOON</p>
+
+        <nav>
+            <span class="nav-link disabled">
+                Firewall Management
+            </span>
+
+            <span class="nav-link disabled">
+                Hypervisor Management
+            </span>
+
+            <span class="nav-link disabled">
+                Jenkins CI/CD
+            </span>
+        </nav>
+
+        <div class="sidebar-footer">
+            Hybrid Cloud Manager v1.0
+            <br>
+            Infrastructure Management
+        </div>
+
+    </aside>
+
+
+    <div class="main-wrapper">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Cloud Management Console</h2>
+                <p>Infrastructure and deployment management</p>
+            </div>
+
+            <div class="system-status" id="system-status">
+                Connecting...
+            </div>
+
+        </header>
+
+
+        <main>
+
+            <section id="overview">
+
+                <div class="section-heading">
+                    <div>
+                        <h1>Infrastructure Overview</h1>
+                        <p>Monitor and manage your cloud resources.</p>
+                    </div>
+
+                    <button onclick="refreshDashboard()">
+                        Refresh Dashboard
+                    </button>
+                </div>
+
+
+                <div class="metrics-grid">
+
+                    <div class="metric-card" id="private-cloud">
+                        <span class="metric-label">PRIVATE CLOUD</span>
+                        <h2 id="private-status">Connecting...</h2>
+                        <p>VirtualBox · Ubuntu Server</p>
+                    </div>
+
+                    <div class="metric-card" id="public-cloud">
+                        <span class="metric-label">PUBLIC CLOUD</span>
+                        <h2 class="pending">Pending</h2>
+                        <p>Amazon Web Services</p>
+                    </div>
+
+                    <div class="metric-card">
+                        <span class="metric-label">MEMORY USAGE</span>
+                        <h2 id="memory-usage">--</h2>
+
+                        <div class="progress-track">
+                            <div id="memory-bar" class="progress-bar"></div>
+                        </div>
+
+                        <p id="memory-total">Loading...</p>
+                    </div>
+
+                    <div class="metric-card">
+                        <span class="metric-label">CPU LOAD</span>
+                        <h2 id="cpu-load">--</h2>
+                        <p>1-minute load average</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <div class="details-grid">
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Server Information</h2>
+                        <span class="tag">Ubuntu</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Hostname</span>
+                        <strong id="hostname">--</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Server Uptime</span>
+                        <strong id="uptime">--</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Available Memory</span>
+                        <strong id="available-memory">--</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>SSH Connection</span>
+                        <strong id="ssh-status">--</strong>
+                    </div>
+
+                    <details>
+                        <summary>View raw server information</summary>
+                        <pre id="server-info">Loading...</pre>
+                    </details>
+
+                </section>
+
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Docker Engine</h2>
+                        <span class="tag">Runtime</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Docker CLI</span>
+                        <strong id="docker-status">Checking...</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Running Containers</span>
+                        <strong id="running-containers">--</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Total Containers</span>
+                        <strong id="total-containers">--</strong>
+                    </div>
+
+                    <pre id="docker-info">Loading...</pre>
+
+                </section>
+
+            </div>
+
+
+            <section class="panel" id="deployment">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Application Deployment</h2>
+                        <p>Deploy an application to your cloud infrastructure.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="environment">
+                            Deployment Environment
+                        </label>
+
+                        <select id="environment">
+                            <option value="private">
+                                Private Cloud — VirtualBox
+                            </option>
+
+                            <option value="public" disabled>
+                                Public Cloud — Coming Soon
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application Image</label>
+                        <input value="nginx:alpine" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Container Name</label>
+                        <input value="hybrid-demo" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Port Mapping</label>
+                        <input value="8080:80" readonly>
+                    </div>
+
+                </div>
+
+                <button id="deploy-btn"
+                        onclick="deployApplication()">
+                    Deploy Application
+                </button>
+
+                <pre id="deployment-result">Ready for deployment.</pre>
+
+            </section>
+
+
+            <section class="panel" id="containers">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Container Management</h2>
+                        <p>Monitor your deployed Docker containers.</p>
+                    </div>
+
+                    <button class="secondary-button"
+                            onclick="loadContainers()">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Container ID</th>
+                                <th>Name</th>
+                                <th>Image</th>
+                                <th>Status</th>
+                                <th>Ports</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="containers-body">
+                            <tr>
+                                <td colspan="5">
+                                    Loading containers...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                Hybrid Cloud Manager · Infrastructure Management Platform
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+flask
+paramiko
+boto3
+python-dotenv
