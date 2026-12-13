@@ -5,7 +5,12 @@ from dotenv import load_dotenv
 import re
 import shlex
 
-load_dotenv()
+load_dotenv(
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        ".env"
+    )
+)
 
 
 # 1. Establish SSH connection
