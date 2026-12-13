@@ -1,3 +1,12 @@
+from services.firewall import (
+    get_firewall_status,
+    get_firewall_rules,
+    add_firewall_rule,
+    delete_firewall_rule
+)
+
+
+
 from flask import Flask, render_template, jsonify, request
 
 from services.private_cloud import (
@@ -82,6 +91,36 @@ def container_action():
     return jsonify(result)
 
 
+
+
+@app.route("/api/firewall/status")
+def firewall_status():
+    return jsonify(get_firewall_status())
+
+
+@app.route("/api/firewall/rules")
+def firewall_rules():
+    return jsonify(get_firewall_rules())
+
+
+@app.route("/api/firewall/add", methods=["POST"])
+def firewall_add():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Invalid request"}), 400
+
+    return jsonify(add_firewall_rule(data.get("port")))
+
+
+@app.route("/api/firewall/delete", methods=["POST"])
+def firewall_delete():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Invalid request"}), 400
+
+    return jsonify(delete_firewall_rule(data.get("port")))
 
 
 if __name__ == "__main__":

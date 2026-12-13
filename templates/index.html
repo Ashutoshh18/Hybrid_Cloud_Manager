@@ -18,6 +18,7 @@
 
         <div class="brand">
             <div class="brand-icon">☁</div>
+
             <div>
                 <h2>Hybrid Cloud</h2>
                 <span>Management Console</span>
@@ -27,6 +28,7 @@
         <p class="nav-heading">WORKSPACE</p>
 
         <nav>
+
             <a href="#overview" class="nav-link active">
                 Overview
             </a>
@@ -46,14 +48,16 @@
             <a href="#containers" class="nav-link">
                 Containers
             </a>
+
+            <a href="#firewall" class="nav-link">
+                Firewall Management
+            </a>
+
         </nav>
 
         <p class="nav-heading">COMING SOON</p>
 
         <nav>
-            <span class="nav-link disabled">
-                Firewall Management
-            </span>
 
             <span class="nav-link disabled">
                 Hypervisor Management
@@ -62,6 +66,7 @@
             <span class="nav-link disabled">
                 Jenkins CI/CD
             </span>
+
         </nav>
 
         <div class="sidebar-footer">
@@ -98,6 +103,7 @@
             <section id="overview">
 
                 <div class="section-heading">
+
                     <div>
                         <h1>Infrastructure Overview</h1>
                         <p>Monitor and manage your cloud resources.</p>
@@ -106,6 +112,7 @@
                     <button onclick="refreshDashboard()">
                         Refresh Dashboard
                     </button>
+
                 </div>
 
 
@@ -218,10 +225,12 @@
             <section class="panel" id="deployment">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Application Deployment</h2>
                         <p>Deploy an application to your cloud infrastructure.</p>
                     </div>
+
                 </div>
 
                 <div class="form-grid">
@@ -284,7 +293,7 @@
                                type="number"
                                min="1"
                                max="65535"
-                               placeholder="8083">
+                               placeholder="8084">
 
                     </div>
 
@@ -369,6 +378,102 @@
                     </table>
 
                 </div>
+
+            </section>
+
+
+            <!-- Firewall Management -->
+
+            <section class="panel" id="firewall">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Firewall Management</h2>
+                        <p>View and manage private cloud host firewall rules.</p>
+                    </div>
+
+                    <button class="secondary-button"
+                            onclick="loadFirewallRules()">
+
+                        Refresh Rules
+
+                    </button>
+
+                </div>
+
+
+                <div class="detail-row">
+                    <span>Firewall Status</span>
+                    <strong id="firewall-status">Checking...</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Firewall Engine</span>
+                    <strong>Ubuntu UFW</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Protected SSH Port</span>
+                    <strong>22/TCP</strong>
+                </div>
+
+
+                <h3>Current Firewall Rules</h3>
+
+                <pre id="firewall-rules">Loading firewall rules...</pre>
+
+
+                <h3>Modify Firewall Rules</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="firewall-port">
+                            Application TCP Port
+                        </label>
+
+                        <select id="firewall-port">
+
+                            <option value="8080">8080</option>
+                            <option value="8081">8081</option>
+                            <option value="8082">8082</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <button id="firewall-add-btn"
+                        onclick="updateFirewall('add')">
+
+                    Allow Port
+
+                </button>
+
+                <button id="firewall-delete-btn"
+                        class="secondary-button"
+                        onclick="updateFirewall('delete')">
+
+                    Remove Rule
+
+                </button>
+
+
+                <pre id="firewall-result">Ready to manage firewall rules.</pre>
+
+                <p>
+                    SSH port 22 is protected from dashboard modifications.
+                    Only permitted application ports can be modified.
+                </p>
+
+                <p>
+                    These rules manage the Ubuntu host firewall.
+                    Docker-published traffic may require separate filtering.
+                </p>
 
             </section>
 

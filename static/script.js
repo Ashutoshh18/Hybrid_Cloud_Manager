@@ -507,6 +507,143 @@ async function deployApplication() {
 }
 
 
+// Firewall management
+
+async function loadFirewallRules() {
+
+    const status = document.getElementById("firewall-status");
+    const rules = document.getElementById("firewall-rules");
+
+    try {
+
+        const data = await fetchData("/api/firewall/rules");
+
+        if (!data.success) {
+            throw new Error(
+                data.error || "Unable to load rules"
+            );
+        }
+
+        rules.textContent = data.output;
+
+        const active = /^Status:\s*active\b/im.test(data.output);
+
+        const inactive = /^Status:\s*inactive\b/im.test(data.output);
+
+        status.textContent = active
+            ? "Active"
+            : inactive
+                ? "Inactive"
+                : "Unknown";
+
+        status.className = active ? "online" : "offline";
+
+    } catch (error) {
+
+        status.textContent = "Unavailable";
+        status.className = "offline";
+
+        rules.textContent = error.message;
+    }
+}
+
+
+// Track ongoing firewall operations
+
+let firewallBusy = false;
+
+
+// Add or remove firewall rules
+
+async function updateFirewall(action) {
+
+    if (firewallBusy || !["add", "delete"].includes(action)) {
+        return;
+    }
+
+    const port = document.getElementById("firewall-port").value;
+
+    const result = document.getElementById("firewall-result");
+
+    const buttons = [
+        document.getElementById("firewall-add-btn"),
+        document.getElementById("firewall-delete-btn")
+    ];
+
+
+    // Validate permitted ports
+
+    if (!["8080", "8081", "8082"].includes(port)) {
+
+        result.textContent = "Port is not permitted.";
+        result.style.color = "#ef4444";
+
+        return;
+    }
+
+
+    // Confirm before removing a firewall rule
+
+    if (
+        action === "delete" &&
+        !confirm(`Remove the allow rule for ${port}/tcp?`)
+    ) {
+        return;
+    }
+
+    firewallBusy = true;
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    result.textContent = "Updating firewall...";
+    result.style.color = "#cbd5e1";
+
+    try {
+
+        const data = await fetchData(`/api/firewall/${action}`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                port: port
+            })
+        });
+
+        if (!data.success) {
+            throw new Error(
+                data.error || "Firewall operation failed"
+            );
+        }
+
+        result.textContent =
+            data.output || "Firewall rule updated.";
+
+        result.style.color = "#4ade80";
+
+    } catch (error) {
+
+        result.textContent = error.message;
+        result.style.color = "#ef4444";
+
+    } finally {
+
+        await loadFirewallRules();
+
+        firewallBusy = false;
+
+        buttons.forEach(button => {
+            button.disabled = false;
+        });
+    }
+}
+
+
 // Refresh dashboard
 
 async function refreshDashboard() {
@@ -514,7 +651,8 @@ async function refreshDashboard() {
     await Promise.all([
         loadServerStatus(),
         loadDockerStatus(),
-        loadContainers()
+        loadContainers(),
+        loadFirewallRules()
     ]);
 }
 
