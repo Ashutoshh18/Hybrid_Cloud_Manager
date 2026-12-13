@@ -32,7 +32,10 @@ h1, h2, h3, p {
     margin: 0;
 }
 
-/* Sidebar */
+
+/* =========================
+   Sidebar
+========================= */
 
 .sidebar {
     position: fixed;
@@ -117,7 +120,10 @@ h1, h2, h3, p {
     line-height: 1.8;
 }
 
-/* Main layout */
+
+/* =========================
+   Main Layout
+========================= */
 
 .main-wrapper {
     margin-left: 245px;
@@ -179,7 +185,10 @@ main {
     margin-top: 7px;
 }
 
-/* Metric cards */
+
+/* =========================
+   Metric Cards
+========================= */
 
 .metrics-grid {
     display: grid;
@@ -243,7 +252,10 @@ main {
     transition: width 0.5s;
 }
 
-/* Panels */
+
+/* =========================
+   Panels
+========================= */
 
 .details-grid {
     display: grid;
@@ -322,7 +334,10 @@ pre {
     color: #cbd5e1;
 }
 
-/* Deployment form */
+
+/* =========================
+   Deployment Form
+========================= */
 
 .form-grid {
     display: grid;
@@ -359,7 +374,14 @@ input[readonly] {
     color: var(--muted);
 }
 
-/* Buttons */
+input::placeholder {
+    color: #64748b;
+}
+
+
+/* =========================
+   General Buttons
+========================= */
 
 button {
     border: none;
@@ -373,7 +395,7 @@ button {
     transition: 0.2s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     background: #1d4ed8;
 }
 
@@ -382,22 +404,32 @@ button:disabled {
     cursor: not-allowed;
 }
 
+button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
 .secondary-button {
     background: #263449;
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
     background: #334155;
 }
 
-/* Container table */
+
+/* =========================
+   Container Table
+========================= */
 
 .table-wrapper {
+    width: 100%;
     overflow-x: auto;
 }
 
 table {
     width: 100%;
+    min-width: 800px;
     border-collapse: collapse;
     text-align: left;
     font-size: 13px;
@@ -415,17 +447,33 @@ td {
     padding: 16px 14px;
     border-bottom: 1px solid var(--border);
     overflow-wrap: anywhere;
+    vertical-align: middle;
 }
 
 tbody tr:hover {
     background: #1b293c;
 }
 
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+th:last-child,
+td:last-child {
+    min-width: 200px;
+}
+
+
+/* =========================
+   Container Status Badges
+========================= */
+
 .status-badge {
     display: inline-block;
     padding: 5px 10px;
     border-radius: 5px;
     font-size: 11px;
+    font-weight: 600;
     white-space: nowrap;
 }
 
@@ -439,6 +487,111 @@ tbody tr:hover {
     color: #cbd5e1;
 }
 
+
+/* =========================
+   Container Action Buttons
+========================= */
+
+.action-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-btn {
+    padding: 8px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+
+/* Start */
+
+.action-start {
+    background: #166534;
+    color: #dcfce7;
+}
+
+.action-start:hover:not(:disabled) {
+    background: #15803d;
+}
+
+
+/* Stop */
+
+.action-stop {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+.action-stop:hover:not(:disabled) {
+    background: #b45309;
+}
+
+
+/* Restart */
+
+.action-restart {
+    background: #1d4ed8;
+    color: #dbeafe;
+}
+
+.action-restart:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+
+/* Delete */
+
+.action-delete {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+.action-delete:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+
+/* Disabled Action Buttons */
+
+.action-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   Scrollbar
+========================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+
+/* =========================
+   Footer
+========================= */
+
 footer {
     text-align: center;
     padding: 15px;
@@ -446,15 +599,21 @@ footer {
     font-size: 12px;
 }
 
-/* Responsive layout */
+
+/* =========================
+   Responsive Layout
+========================= */
 
 @media (max-width: 1200px) {
+
     .metrics-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
 }
 
 @media (max-width: 900px) {
+
     .sidebar {
         position: static;
         width: 100%;
@@ -471,9 +630,11 @@ footer {
     .details-grid {
         grid-template-columns: 1fr;
     }
+
 }
 
 @media (max-width: 600px) {
+
     main {
         padding: 15px;
     }
@@ -484,7 +645,8 @@ footer {
     }
 
     .topbar,
-    .section-heading {
+    .section-heading,
+    .panel-heading {
         flex-direction: column;
         align-items: flex-start;
     }
@@ -492,4 +654,21 @@ footer {
     .panel {
         padding: 16px;
     }
+
+    .section-heading h1 {
+        font-size: 23px;
+    }
+
+    .metric-card {
+        padding: 18px;
+    }
+
+    .system-status {
+        white-space: normal;
+    }
+
+    .action-btn {
+        padding: 7px 9px;
+    }
+
 }

@@ -6,12 +6,15 @@ function setText(id, value) {
 async function fetchData(url, options = {}) {
 
     const response = await fetch(url, options);
+    const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        throw new Error(
+            data.error || `HTTP error: ${response.status}`
+        );
     }
 
-    return await response.json();
+    return data;
 }
 
 
@@ -180,7 +183,7 @@ function showTableMessage(message) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
 
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     cell.textContent = message;
 
     row.appendChild(cell);
@@ -188,7 +191,12 @@ function showTableMessage(message) {
 }
 
 
-// Container management
+// Track ongoing container operations
+
+const pendingActions = new Set();
+
+
+// Container monitoring and management
 
 async function loadContainers() {
 
@@ -203,6 +211,7 @@ async function loadContainers() {
         }
 
         const lines = data.output.trim().split("\n");
+
         const containers = lines.slice(1).filter(
             line => line.trim()
         );
@@ -230,12 +239,19 @@ async function loadContainers() {
 
             const row = document.createElement("tr");
 
+
+            // Container ID, name and image
+
             [id, name, image].forEach(value => {
 
                 const cell = document.createElement("td");
+
                 cell.textContent = value;
                 row.appendChild(cell);
             });
+
+
+            // Container status
 
             const statusCell = document.createElement("td");
             const badge = document.createElement("span");
@@ -249,10 +265,48 @@ async function loadContainers() {
             statusCell.appendChild(badge);
             row.appendChild(statusCell);
 
+
+            // Container ports
+
             const portCell = document.createElement("td");
 
             portCell.textContent = ports;
             row.appendChild(portCell);
+
+
+            // Container action buttons
+
+            const actionCell = document.createElement("td");
+            const actionGroup = document.createElement("div");
+
+            actionGroup.className = "action-group";
+
+            ["start", "stop", "restart", "delete"].forEach(action => {
+
+                const button = document.createElement("button");
+
+                button.textContent =
+                    action.charAt(0).toUpperCase() +
+                    action.slice(1);
+
+                button.className =
+                    `action-btn action-${action}`;
+
+                button.disabled =
+                    pendingActions.has(id) ||
+                    (action === "start" && isRunning) ||
+                    (action === "stop" && !isRunning) ||
+                    (action === "restart" && !isRunning) ||
+                    (action === "delete" && isRunning);
+
+                button.onclick = () =>
+                    containerAction(id, name, action, button);
+
+                actionGroup.appendChild(button);
+            });
+
+            actionCell.appendChild(actionGroup);
+            row.appendChild(actionCell);
 
             tbody.appendChild(row);
         });
@@ -274,23 +328,153 @@ async function loadContainers() {
 }
 
 
-// Application deployment
+// Container lifecycle operations
+
+async function containerAction(id, name, action, button) {
+
+    if (pendingActions.has(id)) return;
+
+
+    // Confirm before deleting a container
+
+    if (action === "delete") {
+
+        const confirmed = confirm(
+            `Are you sure you want to delete "${name}"?\n` +
+            "This action cannot be undone."
+        );
+
+        if (!confirmed) return;
+    }
+
+    pendingActions.add(id);
+
+    const originalText = button.textContent;
+
+    const actionGroup = button.parentElement;
+
+    actionGroup.querySelectorAll("button").forEach(btn => {
+        btn.disabled = true;
+    });
+
+    const loadingText = {
+        start: "Starting...",
+        stop: "Stopping...",
+        restart: "Restarting...",
+        delete: "Deleting..."
+    };
+
+    button.textContent = loadingText[action];
+
+    try {
+
+        const data = await fetchData("/api/container/action", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                name: id,
+                action: action
+            })
+        });
+
+        if (!data.success) {
+            throw new Error(
+                data.error || "Container operation failed."
+            );
+        }
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        pendingActions.delete(id);
+
+        button.textContent = originalText;
+
+        await loadContainers();
+    }
+}
+
+
+// Dynamic application deployment
 
 async function deployApplication() {
 
     const result = document.getElementById("deployment-result");
     const button = document.getElementById("deploy-btn");
 
+    const payload = {
+        environment: document.getElementById("environment").value,
+        image: document.getElementById("image").value.trim(),
+        name: document.getElementById("container-name").value.trim(),
+        host_port: document.getElementById("host-port").value,
+        container_port: document.getElementById("container-port").value
+    };
+
+
+    // Check for empty fields
+
+    if (!payload.image || !payload.name ||
+        !payload.host_port || !payload.container_port) {
+
+        result.textContent = "Please fill in all fields.";
+        result.style.color = "#ef4444";
+
+        return;
+    }
+
+
+    // Validate port numbers
+
+    const hostPort = Number(payload.host_port);
+    const containerPort = Number(payload.container_port);
+
+    if (
+        !Number.isInteger(hostPort) ||
+        !Number.isInteger(containerPort) ||
+        hostPort < 1 ||
+        hostPort > 65535 ||
+        containerPort < 1 ||
+        containerPort > 65535
+    ) {
+
+        result.textContent =
+            "Port numbers must be between 1 and 65535.";
+
+        result.style.color = "#ef4444";
+
+        return;
+    }
+
     button.disabled = true;
     button.textContent = "Deploying...";
 
-    result.textContent = "Deploying application. Please wait...";
+    result.textContent =
+        "Deploying application. Please wait...";
+
+    result.style.color = "#cbd5e1";
 
     try {
 
-        const data = await fetchData("/api/deploy", {
-            method: "POST"
+        const response = await fetch("/api/deploy", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
         });
+
+        const data = await response.json();
 
         if (data.success) {
 
@@ -302,7 +486,8 @@ async function deployApplication() {
         } else {
 
             result.textContent =
-                "Deployment failed:\n" + data.error;
+                "Deployment failed:\n" +
+                (data.error || "Unknown deployment error");
 
             result.style.color = "#ef4444";
         }

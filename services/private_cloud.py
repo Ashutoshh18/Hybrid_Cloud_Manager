@@ -2,6 +2,9 @@ import os
 import paramiko
 from dotenv import load_dotenv
 
+import re
+import shlex
+
 load_dotenv()
 
 
@@ -71,16 +74,110 @@ def deploy_test_container():
     )
 
 
+# Dynamic application deployment
+def deploy_container(image, name, host_port, container_port):
+
+    if not isinstance(image, str) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}", image
+    ):
+        return {
+            "success": False,
+            "output": "",
+            "error": "Invalid Docker image name"
+        }
+
+    if not isinstance(name, str) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", name
+    ):
+        return {
+            "success": False,
+            "output": "",
+            "error": "Invalid container name"
+        }
+
+    try:
+        host_port = int(str(host_port))
+        container_port = int(str(container_port))
+
+        if not (
+            1 <= host_port <= 65535
+            and 1 <= container_port <= 65535
+        ):
+            raise ValueError
+
+    except (ValueError, TypeError):
+        return {
+            "success": False,
+            "output": "",
+            "error": "Invalid port number"
+        }
+
+    command = (
+        f"docker run -d "
+        f"--name {shlex.quote(name)} "
+        f"-p {host_port}:{container_port} "
+        f"{shlex.quote(image)}"
+    )
+
+    return execute_command(command)
+
+
+
+# Container lifecycle management
+def manage_container(name, action):
+
+    allowed_actions = {
+        "start": "start",
+        "stop": "stop",
+        "restart": "restart",
+        "delete": "rm"
+    }
+
+    if not isinstance(action, str) or action not in allowed_actions:
+        return {
+            "success": False,
+            "output": "",
+            "error": "Invalid container action"
+        }
+
+    if not isinstance(name, str) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", name
+    ):
+        return {
+            "success": False,
+            "output": "",
+            "error": "Invalid container name"
+        }
+
+    command = (
+        f"docker {allowed_actions[action]} "
+        f"{shlex.quote(name)}"
+    )
+
+    return execute_command(command)
+
+
+
+
+
+
+
+
+
+
+
+# 7. Testing
 # 7. Testing
 if __name__ == "__main__":
-    print("SERVER STATUS:")
-    print(get_server_status())
 
-    print("\nDOCKER STATUS:")
-    print(get_docker_status())
+    print("STOPPING CONTAINER:")
+    print(manage_container("dashboad-test", "stop"))
 
-    print("\nDEPLOYMENT:")
-    print(deploy_test_container())
+    print("\nSTARTING CONTAINER:")
+    print(manage_container("dashboad-test", "start"))
+
+    print("\nRESTARTING CONTAINER:")
+    print(manage_container("dashboad-test", "restart"))
 
     print("\nCONTAINERS:")
     print(get_containers())

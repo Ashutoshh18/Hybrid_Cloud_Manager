@@ -1,10 +1,11 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 
 from services.private_cloud import (
     get_server_status,
     get_docker_status,
     get_containers,
-    deploy_test_container
+    manage_container,
+    deploy_container
 )
 
 app = Flask(__name__)
@@ -32,7 +33,55 @@ def containers():
 
 @app.route("/api/deploy", methods=["POST"])
 def deploy():
-    return jsonify(deploy_test_container())
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Invalid request",
+            "output": ""
+        }), 400
+
+    environment = data.get("environment")
+
+    if environment != "private":
+        return jsonify({
+            "success": False,
+            "error": "Only private cloud is currently supported",
+            "output": ""
+        }), 400
+
+    result = deploy_container(
+        image=data.get("image"),
+        name=data.get("name"),
+        host_port=data.get("host_port"),
+        container_port=data.get("container_port")
+    )
+
+    return jsonify(result)
+
+
+@app.route("/api/container/action", methods=["POST"])
+def container_action():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "output": "",
+            "error": "Invalid request"
+        }), 400
+
+    result = manage_container(
+        name=data.get("name"),
+        action=data.get("action")
+    )
+
+    return jsonify(result)
+
+
 
 
 if __name__ == "__main__":

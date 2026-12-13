@@ -12,6 +12,8 @@
 
 <body>
 
+    <!-- Sidebar -->
+
     <aside class="sidebar">
 
         <div class="brand">
@@ -71,6 +73,8 @@
     </aside>
 
 
+    <!-- Main Dashboard -->
+
     <div class="main-wrapper">
 
         <header class="topbar">
@@ -88,6 +92,8 @@
 
 
         <main>
+
+            <!-- Infrastructure Overview -->
 
             <section id="overview">
 
@@ -138,6 +144,8 @@
 
             </section>
 
+
+            <!-- Server and Docker Information -->
 
             <div class="details-grid">
 
@@ -205,6 +213,8 @@
             </div>
 
 
+            <!-- Dynamic Application Deployment -->
+
             <section class="panel" id="deployment">
 
                 <div class="panel-heading">
@@ -223,6 +233,7 @@
                         </label>
 
                         <select id="environment">
+
                             <option value="private">
                                 Private Cloud — VirtualBox
                             </option>
@@ -230,30 +241,76 @@
                             <option value="public" disabled>
                                 Public Cloud — Coming Soon
                             </option>
+
                         </select>
 
                     </div>
 
-                    <div class="form-group">
-                        <label>Application Image</label>
-                        <input value="nginx:alpine" readonly>
-                    </div>
 
                     <div class="form-group">
-                        <label>Container Name</label>
-                        <input value="hybrid-demo" readonly>
+
+                        <label for="image">
+                            Docker Image
+                        </label>
+
+                        <input id="image"
+                               type="text"
+                               placeholder="nginx:alpine"
+                               value="nginx:alpine">
+
                     </div>
 
+
                     <div class="form-group">
-                        <label>Port Mapping</label>
-                        <input value="8080:80" readonly>
+
+                        <label for="container-name">
+                            Container Name
+                        </label>
+
+                        <input id="container-name"
+                               type="text"
+                               placeholder="my-application">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="host-port">
+                            Host Port
+                        </label>
+
+                        <input id="host-port"
+                               type="number"
+                               min="1"
+                               max="65535"
+                               placeholder="8083">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="container-port">
+                            Container Port
+                        </label>
+
+                        <input id="container-port"
+                               type="number"
+                               min="1"
+                               max="65535"
+                               value="80">
+
                     </div>
 
                 </div>
 
+
                 <button id="deploy-btn"
                         onclick="deployApplication()">
+
                     Deploy Application
+
                 </button>
 
                 <pre id="deployment-result">Ready for deployment.</pre>
@@ -261,46 +318,62 @@
             </section>
 
 
+            <!-- Container Lifecycle Management -->
+
             <section class="panel" id="containers">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Container Management</h2>
-                        <p>Monitor your deployed Docker containers.</p>
+                        <p>Monitor, start, stop, restart and delete Docker containers.</p>
                     </div>
 
                     <button class="secondary-button"
                             onclick="loadContainers()">
+
                         Refresh
+
                     </button>
+
                 </div>
+
 
                 <div class="table-wrapper">
 
                     <table>
+
                         <thead>
+
                             <tr>
                                 <th>Container ID</th>
                                 <th>Name</th>
                                 <th>Image</th>
                                 <th>Status</th>
                                 <th>Ports</th>
+                                <th>Actions</th>
                             </tr>
+
                         </thead>
 
                         <tbody id="containers-body">
+
                             <tr>
-                                <td colspan="5">
+                                <td colspan="6">
                                     Loading containers...
                                 </td>
                             </tr>
+
                         </tbody>
+
                     </table>
 
                 </div>
 
             </section>
 
+
+            <!-- Footer -->
 
             <footer>
                 Hybrid Cloud Manager · Infrastructure Management Platform
@@ -309,6 +382,7 @@
         </main>
 
     </div>
+
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
