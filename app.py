@@ -5,6 +5,10 @@ from services.firewall import (
     delete_firewall_rule
 )
 
+from services.hypervisor import (
+    detect_hypervisors,
+    list_virtual_machines
+)
 
 
 from flask import Flask, render_template, jsonify, request
@@ -121,6 +125,25 @@ def firewall_delete():
         return jsonify({"success": False, "error": "Invalid request"}), 400
 
     return jsonify(delete_firewall_rule(data.get("port")))
+
+
+# Hypervisor management
+
+@app.route("/api/hypervisors")
+def hypervisors():
+    return jsonify(detect_hypervisors())
+
+
+@app.route("/api/hypervisor/vms")
+def hypervisor_vms():
+
+    hypervisor = request.args.get(
+        "hypervisor", "virtualbox"
+    )
+
+    return jsonify(
+        list_virtual_machines(hypervisor)
+    )
 
 
 if __name__ == "__main__":

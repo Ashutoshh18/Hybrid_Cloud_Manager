@@ -53,15 +53,15 @@
                 Firewall Management
             </a>
 
+            <a href="#hypervisor" class="nav-link">
+                Hypervisor Management
+            </a>
+
         </nav>
 
         <p class="nav-heading">COMING SOON</p>
 
         <nav>
-
-            <span class="nav-link disabled">
-                Hypervisor Management
-            </span>
 
             <span class="nav-link disabled">
                 Jenkins CI/CD
@@ -473,6 +473,167 @@
                 <p>
                     These rules manage the Ubuntu host firewall.
                     Docker-published traffic may require separate filtering.
+                </p>
+
+            </section>
+
+
+            <!-- Hypervisor Management -->
+
+            <section class="panel" id="hypervisor">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Hypervisor Management</h2>
+                        <p>
+                            Detect hypervisors and monitor virtual machines
+                            running on the host system.
+                        </p>
+                    </div>
+
+                    <button class="secondary-button"
+                            onclick="loadHypervisors()">
+
+                        Refresh Hypervisors
+
+                    </button>
+
+                </div>
+
+
+                <!-- Hypervisor Availability -->
+
+                <div class="detail-row">
+
+                    <span>Oracle VirtualBox</span>
+
+                    <strong id="virtualbox-status">
+                        Detecting...
+                    </strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Microsoft Hyper-V</span>
+
+                    <strong id="hyperv-status">
+                        Detecting...
+                    </strong>
+
+                </div>
+
+
+                <!-- Hypervisor Selection -->
+
+                <h3>Select Hypervisor</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="hypervisor-select">
+                            Virtualization Platform
+                        </label>
+
+                        <select id="hypervisor-select"
+                                onchange="loadVirtualMachines()">
+
+                            <option value="virtualbox">
+                                Oracle VirtualBox
+                            </option>
+
+                            <option value="hyperv">
+                                Microsoft Hyper-V
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <button id="load-vms-btn"
+                        onclick="loadVirtualMachines()">
+
+                    Load Virtual Machines
+
+                </button>
+
+
+                <pre id="hypervisor-result">Waiting for hypervisor detection...</pre>
+
+
+                <!-- VM Statistics -->
+
+                <div class="detail-row">
+
+                    <span>Total Virtual Machines</span>
+
+                    <strong id="total-vms">--</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Running Virtual Machines</span>
+
+                    <strong id="running-vms">--</strong>
+
+                </div>
+
+
+                <!-- Virtual Machine Table -->
+
+                <h3>Virtual Machines</h3>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>VM Name</th>
+
+                                <th>UUID</th>
+
+                                <th>Hypervisor</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="vms-body">
+
+                            <tr>
+
+                                <td colspan="4">
+                                    Loading virtual machines...
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <p>
+                    Hypervisor availability depends on the host operating
+                    system and installed virtualization tools.
+                </p>
+
+                <p>
+                    Virtual machine monitoring is currently supported.
+                    Application deployment uses the configured private cloud server.
                 </p>
 
             </section>

@@ -172,7 +172,7 @@ async function loadDockerStatus() {
 }
 
 
-// Create a table message safely
+// Create a container table message safely
 
 function showTableMessage(message) {
 
@@ -644,16 +644,346 @@ async function updateFirewall(action) {
 }
 
 
-// Refresh dashboard
+// ========================================
+// HYPERVISOR MANAGEMENT
+// ========================================
+
+
+// Store detected hypervisor availability
+
+let hypervisorAvailability = {};
+
+let hypervisorDetectionBusy = false;
+
+let vmRequestId = 0;
+
+
+// Display a message inside the VM table
+
+function showVMTableMessage(message) {
+
+    const tbody = document.getElementById("vms-body");
+
+    tbody.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 4;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+}
+
+
+// Detect installed hypervisors
+
+async function loadHypervisors() {
+
+    if (hypervisorDetectionBusy) return;
+
+    hypervisorDetectionBusy = true;
+
+    const result = document.getElementById("hypervisor-result");
+
+    try {
+
+        const data = await fetchData("/api/hypervisors");
+
+        if (!data.success) {
+
+            throw new Error(
+                data.error || "Hypervisor detection failed"
+            );
+        }
+
+        hypervisorAvailability = {};
+
+        data.hypervisors.forEach(hypervisor => {
+
+            hypervisorAvailability[hypervisor.id] =
+                hypervisor.available;
+
+            const status = document.getElementById(
+                `${hypervisor.id}-status`
+            );
+
+            if (status) {
+
+                status.textContent = hypervisor.available
+                    ? "Available"
+                    : "Unavailable";
+
+                status.className = hypervisor.available
+                    ? "online"
+                    : "offline";
+            }
+
+        });
+
+        await loadVirtualMachines();
+
+    } catch (error) {
+
+        hypervisorAvailability = {};
+
+        // Invalidate any previous VM request
+
+        vmRequestId++;
+
+        setText("virtualbox-status", "Unknown");
+        setText("hyperv-status", "Unknown");
+
+        document.getElementById("virtualbox-status").className =
+            "offline";
+
+        document.getElementById("hyperv-status").className =
+            "offline";
+
+        result.textContent = error.message;
+        result.style.color = "#ef4444";
+
+        showVMTableMessage("Unable to detect hypervisors.");
+
+        setText("total-vms", "--");
+        setText("running-vms", "--");
+
+        const button = document.getElementById("load-vms-btn");
+
+        button.disabled = false;
+        button.textContent = "Load Virtual Machines";
+
+    } finally {
+
+        hypervisorDetectionBusy = false;
+    }
+}
+
+
+// Load virtual machines from selected hypervisor
+
+async function loadVirtualMachines() {
+
+    const selectedHypervisor =
+        document.getElementById("hypervisor-select").value;
+
+    const result =
+        document.getElementById("hypervisor-result");
+
+    const button =
+        document.getElementById("load-vms-btn");
+
+    const tbody =
+        document.getElementById("vms-body");
+
+    const requestId = ++vmRequestId;
+
+    const hypervisorNames = {
+
+        virtualbox: "Oracle VirtualBox",
+
+        hyperv: "Microsoft Hyper-V"
+
+    };
+
+    const hypervisorName =
+        hypervisorNames[selectedHypervisor] ||
+        selectedHypervisor;
+
+
+    // Check hypervisor availability
+
+    if (hypervisorAvailability[selectedHypervisor] === false) {
+
+        result.textContent =
+            `${hypervisorName} is unavailable on this system.`;
+
+        result.style.color = "#f59e0b";
+
+        showVMTableMessage(
+            "The selected hypervisor is not available."
+        );
+
+        setText("total-vms", "--");
+        setText("running-vms", "--");
+
+        button.disabled = false;
+        button.textContent = "Load Virtual Machines";
+
+        return;
+    }
+
+
+    // Loading state
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    result.textContent =
+        `Loading virtual machines from ${hypervisorName}...`;
+
+    result.style.color = "#cbd5e1";
+
+    showVMTableMessage("Loading virtual machines...");
+
+    setText("total-vms", "--");
+    setText("running-vms", "--");
+
+    try {
+
+        const data = await fetchData(
+            `/api/hypervisor/vms?hypervisor=${
+                encodeURIComponent(selectedHypervisor)
+            }`
+        );
+
+
+        // Ignore outdated responses if selection changed
+
+        if (requestId !== vmRequestId) return;
+
+        if (!data.success) {
+
+            throw new Error(
+                data.error || "Unable to load virtual machines"
+            );
+        }
+
+        const machines = data.machines || [];
+
+        tbody.replaceChildren();
+
+        let running = 0;
+
+        machines.forEach(machine => {
+
+            const row = document.createElement("tr");
+
+            const isRunning =
+                String(machine.status).toLowerCase() === "running";
+
+            if (isRunning) running++;
+
+
+            // VM name, UUID and hypervisor
+
+            [
+                machine.name,
+                machine.uuid,
+                machine.hypervisor
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value || "--";
+
+                row.appendChild(cell);
+            });
+
+
+            // VM status
+
+            const statusCell = document.createElement("td");
+
+            const badge = document.createElement("span");
+
+            badge.className = isRunning
+                ? "status-badge status-running"
+                : "status-badge status-stopped";
+
+            badge.textContent =
+                machine.status || "Unknown";
+
+            statusCell.appendChild(badge);
+
+            row.appendChild(statusCell);
+
+            tbody.appendChild(row);
+        });
+
+
+        // Update VM statistics
+
+        setText("total-vms", machines.length);
+
+        setText("running-vms", running);
+
+
+        // Handle empty VM list
+
+        if (machines.length === 0) {
+
+            showVMTableMessage(
+                "No virtual machines found."
+            );
+        }
+
+
+        // Success message
+
+        result.textContent =
+            `Connected to ${hypervisorName}.\n` +
+            `${machines.length} virtual machine(s) detected.`;
+
+        result.style.color = "#4ade80";
+
+    } catch (error) {
+
+        if (requestId !== vmRequestId) return;
+
+        result.textContent = error.message;
+
+        result.style.color = "#ef4444";
+
+        showVMTableMessage(
+            "Unable to load virtual machines."
+        );
+
+        setText("total-vms", "--");
+        setText("running-vms", "--");
+
+    } finally {
+
+        if (requestId === vmRequestId) {
+
+            button.disabled = false;
+
+            button.textContent =
+                "Load Virtual Machines";
+        }
+    }
+}
+
+
+// ========================================
+// DASHBOARD REFRESH
+// ========================================
+
+
+let dashboardRefreshing = false;
+
 
 async function refreshDashboard() {
 
-    await Promise.all([
-        loadServerStatus(),
-        loadDockerStatus(),
-        loadContainers(),
-        loadFirewallRules()
-    ]);
+    if (dashboardRefreshing) return;
+
+    dashboardRefreshing = true;
+
+    try {
+
+        await Promise.all([
+            loadServerStatus(),
+            loadDockerStatus(),
+            loadContainers(),
+            loadFirewallRules(),
+            loadHypervisors()
+        ]);
+
+    } finally {
+
+        dashboardRefreshing = false;
+    }
 }
 
 
@@ -664,11 +994,15 @@ document.querySelectorAll("a.nav-link").forEach(link => {
     link.addEventListener("click", () => {
 
         document.querySelectorAll("a.nav-link").forEach(item => {
+
             item.classList.remove("active");
+
         });
 
         link.classList.add("active");
+
     });
+
 });
 
 
