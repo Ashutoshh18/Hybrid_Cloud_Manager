@@ -7,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout Source Code') {
             steps {
                 checkout scm
@@ -18,6 +19,7 @@ pipeline {
                 bat '''
                     if not exist Dockerfile exit /b 1
                     if not exist demo\\index.html exit /b 1
+                    if not exist ci_deploy.py exit /b 1
                 '''
             }
         }
@@ -29,15 +31,23 @@ pipeline {
                 '''
             }
         }
+
+        stage('Build Deploy and Verify') {
+            steps {
+                bat '''
+                    C:\\Cloud_Project\\venv\\Scripts\\python.exe -u ci_deploy.py
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline validation successful'
+            echo 'CI/CD deployment completed successfully'
         }
 
         failure {
-            echo 'Pipeline failed. Check console output.'
+            echo 'Deployment failed. Check console output.'
         }
     }
 }
