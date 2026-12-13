@@ -4,7 +4,7 @@ from services.firewall import (
     add_firewall_rule,
     delete_firewall_rule
 )
-
+from services.jenkins import get_jenkins_status
 from services.hypervisor import (
     detect_hypervisors,
     list_virtual_machines
@@ -144,6 +144,12 @@ def hypervisor_vms():
     return jsonify(
         list_virtual_machines(hypervisor)
     )
+
+# Jenkins CI/CD Management
+
+@app.route("/api/jenkins/status")
+def jenkins_status():
+    return jsonify(get_jenkins_status())
 
 
 if __name__ == "__main__":

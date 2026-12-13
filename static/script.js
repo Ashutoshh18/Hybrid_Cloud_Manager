@@ -955,6 +955,164 @@ async function loadVirtualMachines() {
     }
 }
 
+// ========================================
+// JENKINS CI/CD MANAGEMENT
+// ========================================
+
+let jenkinsBusy = false;
+
+async function loadJenkinsStatus() {
+
+    if (jenkinsBusy) return;
+
+    jenkinsBusy = true;
+
+    const status = document.getElementById("jenkins-status");
+    const result = document.getElementById("jenkins-result");
+    const message = document.getElementById("jenkins-message");
+
+    const button = document.querySelector(
+        '#jenkins button'
+    );
+
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+
+        const data = await fetchData("/api/jenkins/status");
+
+        if (!data.success) {
+
+            throw new Error(
+                data.error || "Jenkins is unavailable"
+            );
+        }
+
+        // Connection status
+
+        status.textContent = "Online";
+        status.className = "online";
+
+
+        // Format build numbers
+
+        const formatBuild = number =>
+            number == null ? "--" : `#${number}`;
+
+
+        // Build information
+
+        setText(
+            "jenkins-build",
+            formatBuild(data.latest_build)
+        );
+
+        setText(
+            "jenkins-successful",
+            formatBuild(data.last_successful_build)
+        );
+
+        setText(
+            "jenkins-failed",
+            formatBuild(data.last_failed_build)
+        );
+
+        setText(
+            "jenkins-next",
+            formatBuild(data.next_build)
+        );
+
+        setText(
+            "jenkins-job",
+            data.job_name || "--"
+        );
+
+        setText(
+            "jenkins-queue",
+            data.in_queue ? "Build Queued" : "No Pending Builds"
+        );
+
+
+        // Build result and status color
+
+        result.textContent = data.build_result || "Unknown";
+
+        result.className = "";
+        result.style.color = "";
+
+        switch (data.build_result) {
+
+            case "SUCCESS":
+
+                result.style.color = "#4ade80";
+                break;
+
+            case "FAILURE":
+            case "ABORTED":
+
+                result.style.color = "#ef4444";
+                break;
+
+            case "BUILDING":
+
+                result.style.color = "#60a5fa";
+                break;
+
+            case "UNSTABLE":
+
+                result.style.color = "#f59e0b";
+                break;
+
+            default:
+
+                result.style.color = "#cbd5e1";
+        }
+
+
+        // Update Jenkins connection message
+
+        message.textContent =
+            "Successfully connected to Jenkins REST API.\n" +
+            `Pipeline: ${data.job_name}\n` +
+            `Latest Build: ${formatBuild(data.latest_build)}\n` +
+            `Build Result: ${data.build_result}\n` +
+            `Last Updated: ${new Date().toLocaleTimeString()}`;
+
+        message.style.color = "#4ade80";
+
+    } catch (error) {
+
+        status.textContent = "Unavailable";
+        status.className = "offline";
+
+        result.style.color = "#cbd5e1";
+
+        [
+            "jenkins-build",
+            "jenkins-result",
+            "jenkins-successful",
+            "jenkins-job",
+            "jenkins-failed",
+            "jenkins-next",
+            "jenkins-queue"
+        ].forEach(id => setText(id, "--"));
+
+        message.textContent =
+            "Unable to retrieve Jenkins information.\n" +
+            error.message;
+
+        message.style.color = "#ef4444";
+
+    } finally {
+
+        jenkinsBusy = false;
+
+        button.disabled = false;
+        button.textContent = "Refresh Pipeline";
+    }
+}
+
 
 // ========================================
 // DASHBOARD REFRESH
@@ -977,7 +1135,8 @@ async function refreshDashboard() {
             loadDockerStatus(),
             loadContainers(),
             loadFirewallRules(),
-            loadHypervisors()
+            loadHypervisors(),
+            loadJenkinsStatus()
         ]);
 
     } finally {

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,15 +58,9 @@
                 Hypervisor Management
             </a>
 
-        </nav>
-
-        <p class="nav-heading">COMING SOON</p>
-
-        <nav>
-
-            <span class="nav-link disabled">
+            <a href="#jenkins" class="nav-link">
                 Jenkins CI/CD
-            </span>
+            </a>
 
         </nav>
 
@@ -598,11 +593,8 @@
                             <tr>
 
                                 <th>VM Name</th>
-
                                 <th>UUID</th>
-
                                 <th>Hypervisor</th>
-
                                 <th>Status</th>
 
                             </tr>
@@ -634,6 +626,206 @@
                 <p>
                     Virtual machine monitoring is currently supported.
                     Application deployment uses the configured private cloud server.
+                </p>
+
+            </section>
+
+
+            <!-- Jenkins CI/CD Management -->
+
+            <section class="panel" id="jenkins">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2>Jenkins CI/CD Management</h2>
+
+                        <p>
+                            Monitor automated application builds
+                            and private cloud deployments.
+                        </p>
+
+                    </div>
+
+                    <button class="secondary-button"
+                            onclick="loadJenkinsStatus()">
+
+                        Refresh Pipeline
+
+                    </button>
+
+                </div>
+
+
+                <!-- Jenkins Metrics -->
+
+                <div class="metrics-grid">
+
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            JENKINS STATUS
+                        </span>
+
+                        <h2 id="jenkins-status">Connecting...</h2>
+
+                        <p>Jenkins Automation Server</p>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            LATEST BUILD
+                        </span>
+
+                        <h2 id="jenkins-build">--</h2>
+
+                        <p>Most recent pipeline execution</p>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            BUILD RESULT
+                        </span>
+
+                        <h2 id="jenkins-result">--</h2>
+
+                        <p>Current pipeline result</p>
+
+                    </div>
+
+
+                    <div class="metric-card">
+
+                        <span class="metric-label">
+                            LAST SUCCESSFUL BUILD
+                        </span>
+
+                        <h2 id="jenkins-successful">--</h2>
+
+                        <p>Latest successful deployment</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Pipeline Information -->
+
+                <h3>Pipeline Information</h3>
+
+                <div class="detail-row">
+
+                    <span>Pipeline Name</span>
+
+                    <strong id="jenkins-job">--</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Last Failed Build</span>
+
+                    <strong id="jenkins-failed">--</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Next Build Number</span>
+
+                    <strong id="jenkins-next">--</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Build Queue</span>
+
+                    <strong id="jenkins-queue">--</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Source Control</span>
+
+                    <strong>GitHub</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Deployment Target</span>
+
+                    <strong>Private Cloud — Ubuntu Server</strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span>Deployment Runtime</span>
+
+                    <strong>Docker</strong>
+
+                </div>
+
+
+                <!-- CI/CD Workflow -->
+
+                <h3>Automated Deployment Workflow</h3>
+
+                <pre>GitHub Repository
+        |
+        v
+Jenkins Pipeline
+        |
+        v
+Checkout and Validate Source Code
+        |
+        v
+Verify Private Cloud Connection
+        |
+        v
+Upload Application Files via SFTP
+        |
+        v
+Build Docker Image
+        |
+        v
+Deploy Docker Container
+        |
+        v
+Verify Application Deployment</pre>
+
+
+                <pre id="jenkins-message">Waiting for Jenkins connection...</pre>
+
+
+                <a id="jenkins-link"
+                   href="http://127.0.0.1:8090/job/Hybrid_cloud_pipeline/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="nav-link">
+
+                    Open Jenkins Pipeline &amp; Build History ↗
+
+                </a>
+
+                <p>
+                    Jenkins automatically checks the GitHub repository
+                    for changes and executes the configured CI/CD pipeline.
+                </p>
+
+                <p>
+                    Pipeline monitoring uses authenticated Jenkins REST API
+                    requests through the Flask backend.
                 </p>
 
             </section>
